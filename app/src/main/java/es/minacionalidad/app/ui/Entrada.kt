@@ -132,9 +132,9 @@ fun Login(vm: AppVM) {
                     .heightIn(min = alturaPainel)
                     // Sombra suave para cima, por cima da foto
                     .drawBehind {
-                        val h = 18.dp.toPx()
+                        val h = 24.dp.toPx()
                         drawRect(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color(0x33000000)), startY = -h, endY = 8.dp.toPx()),
+                            Brush.verticalGradient(listOf(Color.Transparent, Color(0x59000000)), startY = -h, endY = 8.dp.toPx()),
                             topLeft = Offset(0f, -h), size = Size(size.width, h + 8.dp.toPx()),
                         )
                     }
