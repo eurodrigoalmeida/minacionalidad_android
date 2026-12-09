@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="creme">#FAF7F2</color>
+    <color name="vermelho">#ED1C2A</color>
+    <color name="icone_fundo">#FFFFFF</color>
+    <style name="Theme.MiNacionalidad" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/creme</item>
+        <item name="android:statusBarColor">@color/creme</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/creme</item>
+    </style>
+</resources>

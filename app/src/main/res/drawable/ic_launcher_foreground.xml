@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Símbolo da marca (bandeira em degrau) dentro da área segura do ícone adaptativo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.64" android:scaleY="0.64">
+        <group android:translateX="-60" android:translateY="-60">
+            <path android:fillColor="#ED1C2A" android:pathData="M14 41H57C66.5 41 66.5 31 76 31H106V43H76C66.5 43 66.5 53 57 53H14Z" />
+            <path android:fillColor="#FEBE10" android:pathData="M14 53H57C66.5 53 66.5 43 76 43H106V67H76C66.5 67 66.5 77 57 77H14Z" />
+            <path android:fillColor="#ED1C2A" android:pathData="M14 77H57C66.5 77 66.5 67 76 67H106V79H76C66.5 79 66.5 89 57 89H14Z" />
+        </group>
+    </group>
+</vector>
