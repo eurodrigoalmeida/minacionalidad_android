@@ -8,6 +8,12 @@ import es.minacionalidad.app.logica.Lang
  */
 val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
     Lang.PT to mapOf(
+        "h5_meta" to "META DE HOJE",
+        "h5_de" to "de {m} perguntas",
+        "h5_dias" to "{n} dias seguidos",
+        "h5_continuar" to "Continuar estudando",
+        "h5_temas" to "5 temas",
+        "h5_sub" to "Você já viu {a} de {b} perguntas. Hoje a meta é {m}.",
         "fotoCasal" to "Casal sorrindo em frente à Sagrada Família, em Barcelona",
         "semVoz" to "Seu celular não consegue ler em voz alta.",
         "provaQuandoSub" to "Toque aqui para colocar a data",
@@ -38,6 +44,12 @@ val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
         "apagarConfirma" to "Apagar todas as respostas e provas?",
     ),
     Lang.ES to mapOf(
+        "h5_meta" to "META DE HOY",
+        "h5_de" to "de {m} preguntas",
+        "h5_dias" to "{n} días seguidos",
+        "h5_continuar" to "Seguir estudiando",
+        "h5_temas" to "5 temas",
+        "h5_sub" to "Ya viste {a} de {b} preguntas. Hoy la meta es {m}.",
         "fotoCasal" to "Pareja sonriendo frente a la Sagrada Familia, en Barcelona",
         "semVoz" to "Tu móvil no puede leer en voz alta.",
         "provaQuandoSub" to "Toca aquí para poner la fecha",
@@ -68,6 +80,12 @@ val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
         "apagarConfirma" to "¿Borrar todas las respuestas y exámenes?",
     ),
     Lang.EN to mapOf(
+        "h5_meta" to "TODAY’S GOAL",
+        "h5_de" to "of {m} questions",
+        "h5_dias" to "{n} day streak",
+        "h5_continuar" to "Keep studying",
+        "h5_temas" to "5 topics",
+        "h5_sub" to "You have seen {a} of {b} questions. Today’s goal is {m}.",
         "fotoCasal" to "Couple smiling in front of the Sagrada Família in Barcelona",
         "semVoz" to "Your phone cannot read aloud.",
         "provaQuandoSub" to "Tap here to set the date",

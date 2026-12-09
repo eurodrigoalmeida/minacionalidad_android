@@ -18,6 +18,9 @@ import es.minacionalidad.app.logica.instanteDe
 import es.minacionalidad.app.logica.listaPaises
 import es.minacionalidad.app.logica.montarProva
 import es.minacionalidad.app.logica.notaDaProva
+import es.minacionalidad.app.logica.feitasHoje
+import es.minacionalidad.app.logica.diasSeguidos
+import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -122,5 +125,17 @@ class LogicaTest {
         assertEquals("BR", listaPaises(Lang.PT, "").first().code)
         assertTrue(listaPaises(Lang.PT, "espanha").isEmpty() || listaPaises(Lang.PT, "brasil").any { it.code == "BR" })
         assertTrue(listaPaises(Lang.ES, "peru").any { it.code == "PE" })
+    }
+
+    @Test fun metaDoDia() {
+        val hoje = LocalDate.of(2026, 12, 9)
+        fun r(d: String) = Resposta(1, true, d)
+        val log = listOf(r("2026-12-09T10:00:00Z"), r("2026-12-09T23:30:00Z"), r("2026-12-08T12:00:00Z"), r("2026-12-07T12:00:00Z"), r("2026-12-05T12:00:00Z"))
+        // 22:30 UTC de 09/12 já é 10/12 em Madri
+        assertEquals(1, feitasHoje(log, hoje))
+        assertEquals(3, diasSeguidos(log, hoje))
+        // Hoje ainda sem estudar: conta até ontem
+        assertEquals(2, diasSeguidos(log.drop(2), hoje))
+        assertEquals(0, diasSeguidos(emptyList(), hoje))
     }
 }

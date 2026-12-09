@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -42,6 +44,8 @@ import es.minacionalidad.app.Perfil
 import es.minacionalidad.app.Tela
 import es.minacionalidad.app.logica.NOTA_PASSA
 import es.minacionalidad.app.logica.calcular
+import es.minacionalidad.app.logica.diasSeguidos
+import es.minacionalidad.app.logica.feitasHoje
 import es.minacionalidad.app.logica.hojeMadrid
 import es.minacionalidad.app.logica.notaDaProva
 import es.minacionalidad.app.logica.perguntaDoDia
@@ -85,18 +89,12 @@ fun Inicio(vm: AppVM) {
     // Sem prova de treino ligada, volta a mostrar a estimativa pelas respostas
     val nota: Int? = if (comProva) np?.nota else if (c.temNota) c.nota else null
     val apto = nota != null && nota >= NOTA_PASSA
-    val (mF, mL, mX) = if (comProva) Triple("tn_folga", "tn_limite", "tn_falta") else Triple("tx_msgFolga", "tx_msgLimite", "tx_msgFalta")
-    val msg = when {
-        nota == null -> if (comProva) vm.t("tn_semProva") else vm.t("semNota")
-        nota >= 20 -> vm.t(mF)
-        apto -> vm.t(mL)
-        else -> vm.t(mX, "n" to (NOTA_PASSA - nota))
-    }
     val primeiro = vm.perfil.nome.trim().split(" ").firstOrNull().orEmpty()
     val dia = perguntaDoDia(vm.banco)
     val (provaT, provaS) = textoProva(vm, vm.perfil)
-    val quando = np?.let { if (it.dias <= 0) vm.t("tn_hoje") else if (it.dias == 1) vm.t("tn_ontem") else vm.t("tn_ha", "n" to it.dias) }
-    val estimativa = np != null && np.depois > 0 && c.temNota && c.nota != np.nota
+    val meta = vm.perfil.meta.coerceAtLeast(1)
+    val hoje = feitasHoje(vm.log)
+    val seguidos = diasSeguidos(vm.log)
 
     Pagina {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,89 +104,126 @@ fun Inicio(vm: AppVM) {
                 Avatar(vm.foto, vm.perfil.nome, 40.dp)
             }
         }
-        // Saudação sempre em espanhol, em qualquer idioma do app
-        Titulo(if (primeiro.isNotEmpty()) "¡Hola, $primeiro!" else "¡Hola!", modifier = Modifier.padding(top = 4.dp))
-
-        if (vm.ligado("estudar")) LinhaCartao(fundo = Cor.Vermelho, onClick = vm::estudar) {
-            Icone(Ico.LIVRO, Color.White, 34.dp)
-            Column { Txt(vm.t("tx_estudar"), 22.sp, FontWeight.Bold, Color.White, altura = 1.2f); Txt(vm.t("tx_estudarSub"), 15.sp, cor = Color.White) }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Saudação sempre em espanhol, em qualquer idioma do app
+            Titulo(if (primeiro.isNotEmpty()) "¡Hola, $primeiro!" else "¡Hola!")
+            Txt(vm.t("h5_sub", "a" to c.st.size, "b" to vm.banco.todosIds.size, "m" to meta), 16.sp, cor = Cor.Texto2)
         }
-        if (comProva) LinhaCartao(borda = Cor.Vinho, onClick = vm::prova) {
-            Icone(Ico.RELOGIO, Cor.Vinho, 34.dp)
-            Column { Txt(vm.t("tx_prova"), 22.sp, FontWeight.Bold, altura = 1.2f); Txt(vm.t("tx_provaSub"), 15.sp, cor = Cor.Texto2) }
-        }
-        AjudaInicio(vm)
 
-        // Cartão da nota (o único bloco vinho forte)
-        Cartao(fundo = Cor.Vinho, raio = 22.dp, padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 22.dp),
-            onClick = if (vm.ligado("evolucao") && nota != null) ({ vm.ir(Tela.EVOLUCAO) }) else null) {
+        // Meta de hoje + Continuar estudando
+        if (vm.ligado("estudar")) Cartao {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt(if (comProva) vm.t("tn_titulo") else vm.t("tx_nota"), 16.sp, cor = Cor.RosaClaro, modifier = Modifier.weight(1f))
-                if (nota != null) Box(
-                    Modifier.clip(CircleShape).background(if (apto) Cor.Amarelo else Color.Transparent)
-                        .border(2.dp, if (apto) Cor.Amarelo else Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
-                ) { Txt(if (apto) vm.t("apto") else vm.t("naoApto"), 16.sp, FontWeight.ExtraBold, if (apto) Cor.Vinho else Color.White, altura = 1.1f) }
+                Txt(vm.t("h5_meta"), 14.sp, FontWeight.Bold, Cor.Vermelho, modifier = Modifier.weight(1f))
+                if (seguidos > 0) Txt(vm.t("h5_dias", "n" to seguidos) + " 🔥", 14.sp, cor = Cor.Texto2)
             }
             Text(buildAnnotatedString {
-                append(nota?.toString() ?: "–")
-                withStyle(SpanStyle(fontSize = 24.sp, color = Cor.RosaTexto)) { append(" " + vm.t("tx_de25")) }
-            }, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 56.sp, lineHeight = 60.sp, color = Color.White)
-            BarraNota(nota)
-            Txt(vm.t("tx_linha") + (quando?.let { " $it." } ?: ""), 13.sp, cor = Cor.RosaTexto)
-            Txt(msg, 18.sp, FontWeight.SemiBold, Color.White)
-            if (estimativa) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)).padding(12.dp)) {
-                Txt(vm.t("tn_desde", "n" to c.nota), 15.sp, cor = Cor.RosaClaro)
-            }
-            if (np?.refazer == true && !estimativa) Txt(vm.t("tn_velha"), 15.sp, cor = Cor.RosaClaro)
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (comProva) {
-                    val forte = nota == null || np?.refazer == true
-                    Botao(if (nota == null) vm.t("tn_primeira") else vm.t("tn_nova"), vm::prova,
-                        fundo = if (forte) Cor.Amarelo else Color.Transparent, cor = if (forte) Cor.Vinho else Color.White,
-                        borda = if (forte) null else Color(0x99FFFFFF), altura = 48.dp, size = 16.sp)
+                append(hoje.toString())
+                withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, color = Cor.Texto2)) { append(" " + vm.t("h5_de", "m" to meta)) }
+            }, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 44.sp, color = Cor.Vinho)
+            Barra(hoje / meta.toFloat(), Cor.Vermelho, Cor.Cinza, 14.dp)
+            Botao(vm.t("h5_continuar"), vm::estudar, Modifier.fillMaxWidth(), altura = 58.dp, raio = 16.dp, size = 19.sp, icone = { Icone(Ico.LIVRO, Color.White, 22.dp) })
+        }
+
+        // Grade de atalhos grandes
+        val atalhos = buildList<@Composable (Modifier) -> Unit> {
+            if (comProva) add { m ->
+                Atalho(m, Cor.Amarelo, null, { vm.prova() }) {
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Icone(Ico.RELOGIO, Cor.Vinho, 28.dp) }
+                    Column { Txt(vm.t("tx_prova"), 19.sp, FontWeight.ExtraBold, altura = 1.2f); Txt(vm.t("tx_provaSub"), 14.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
-                if (vm.ligado("evolucao") && nota != null) Txt(vm.t("tx_verEvol"), 15.sp, FontWeight.SemiBold, Color.White, sublinhado = true)
+            }
+            add { m ->
+                val clique: (() -> Unit)? = when {
+                    nota != null && vm.ligado("evolucao") -> ({ vm.ir(Tela.EVOLUCAO) })
+                    nota == null && comProva -> ({ vm.prova() })
+                    else -> null
+                }
+                Atalho(m, Cor.Vinho, null, clique) {
+                    Txt(if (comProva) vm.t("tn_titulo") else vm.t("tx_nota"), 14.sp, cor = Cor.RosaClaro, altura = 1.25f)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(buildAnnotatedString {
+                            append(nota?.toString() ?: "–")
+                            withStyle(SpanStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal, color = Cor.RosaTexto)) { append(" " + vm.t("tx_de25")) }
+                        }, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 40.sp, color = Color.White, maxLines = 1)
+                        if (nota != null) Box(
+                            Modifier.clip(CircleShape).background(if (apto) Cor.Amarelo else Color.Transparent)
+                                .border(2.dp, if (apto) Cor.Amarelo else Color.White, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
+                        ) { Txt(if (apto) vm.t("apto") else vm.t("naoApto"), 12.sp, FontWeight.ExtraBold, if (apto) Cor.Vinho else Color.White, altura = 1.1f, maxLinhas = 1) }
+                    }
+                    BarraNota(nota, 8.dp)
+                    val rodape = when {
+                        nota != null && vm.ligado("evolucao") -> vm.t("tx_verEvol") + " →"
+                        nota == null && comProva -> vm.t("tn_primeira") + " →"
+                        else -> null
+                    }
+                    if (rodape != null) Txt(rodape, 13.sp, FontWeight.Bold, Cor.Amarelo, altura = 1.25f)
+                }
+            }
+            if (vm.ligado("assuntos")) add { m ->
+                Atalho(m, Color.White, Cor.Linha, { vm.ir(Tela.ASSUNTOS) }) {
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(Cor.RosaClaro), contentAlignment = Alignment.Center) { Icone(Ico.GRADE, Cor.Vinho, 28.dp) }
+                    Column { Txt(vm.t("tx_assunto"), 19.sp, FontWeight.ExtraBold, altura = 1.2f); Txt(vm.t("h5_temas"), 14.sp, modifier = Modifier.padding(top = 3.dp)) }
+                }
+            }
+            if (vm.ligado("erros")) add { m ->
+                Atalho(m, Color.White, Cor.Linha, { vm.ir(Tela.ERROS) }) {
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFFFCE7E9)), contentAlignment = Alignment.Center) { Icone(Ico.ALERTA, Cor.Erro, 28.dp) }
+                    Column { Txt(vm.t("tx_erros"), 19.sp, FontWeight.ExtraBold, altura = 1.2f); Txt("${c.errIds.size} ${vm.t("tx_paraRevisar")}", 14.sp, modifier = Modifier.padding(top = 3.dp)) }
+                }
+            }
+        }
+        atalhos.chunked(2).forEach { par ->
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                par.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+                if (par.size == 1) Spacer(Modifier.weight(1f))
             }
         }
 
-        val mostrarAssuntos = vm.ligado("assuntos")
-        val mostrarErros = vm.ligado("erros")
-        if (mostrarAssuntos || mostrarErros) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (mostrarAssuntos) Cartao(Modifier.weight(1f).heightIn(min = 130.dp), borda = Cor.Linha, onClick = { vm.ir(Tela.ASSUNTOS) }, espaco = 10.dp) {
-                Icone(Ico.GRADE, Cor.Vinho, 30.dp)
-                Txt(vm.t("tx_assunto"), 18.sp, FontWeight.Bold, altura = 1.25f)
-            }
-            if (mostrarErros) Cartao(Modifier.weight(1f).heightIn(min = 130.dp), borda = Cor.Linha, onClick = { vm.ir(Tela.ERROS) }, espaco = 10.dp) {
-                Icone(Ico.ALERTA, Cor.Erro, 30.dp)
-                Txt(vm.t("tx_erros"), 18.sp, FontWeight.Bold, altura = 1.25f)
-                Txt("${c.errIds.size} ${vm.t("tx_paraRevisar")}", 15.sp, cor = Cor.Texto2)
-            }
-        }
+        AjudaInicio(vm)
 
         Cartao {
-            Txt(vm.t("tx_dia"), 14.sp, FontWeight.Bold, Cor.Ouro)
-            Txt(dia.texto, 19.sp, FontWeight.SemiBold)
-            Botao(vm.t("tx_responder"), vm::dia, Modifier.fillMaxWidth(), Color.White, Cor.Vinho, Cor.Vinho, altura = 52.dp, raio = 14.dp, size = 17.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF1C7)), contentAlignment = Alignment.Center) { Icone(ESTRELA, Cor.Ouro, 20.dp) }
+                Txt(vm.t("tx_dia"), 14.sp, FontWeight.Bold, Cor.Ouro)
+            }
+            Txt(dia.texto, 18.sp, FontWeight.SemiBold)
+            Botao(vm.t("tx_responder"), vm::dia, Modifier.fillMaxWidth(), Color.White, Cor.Vinho, Cor.Vinho, altura = 50.dp, raio = 14.dp, size = 17.sp)
         }
 
         LinhaCartao(onClick = { vm.ir(Tela.CONTA) }) {
-            Icone(Ico.CALENDARIO, Cor.Vinho, 30.dp)
-            Column { Txt(provaT, 18.sp, FontWeight.Bold); Txt(provaS, 15.sp, cor = Cor.Texto2) }
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFE6EEF8)), contentAlignment = Alignment.Center) { Icone(Ico.CALENDARIO, Color(0xFF1E4F8F), 24.dp) }
+            Column(Modifier.weight(1f)) { Txt(provaT, 18.sp, FontWeight.Bold); Txt(provaS, 15.sp, cor = Cor.Texto2) }
+            Icone(SETA, Cor.Vinho, 22.dp, 2.5f)
         }
-
-        BotaoLinha(vm.t("tx_conta"), { vm.ir(Tela.CONTA) }, Modifier.fillMaxWidth())
     }
+}
+
+private const val ESTRELA = "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"
+private const val SETA = "M9 6l6 6-6 6"
+
+/** Atalho grande da grade do Início (3e). */
+@Composable
+private fun Atalho(modifier: Modifier, fundo: Color, borda: Color?, onClick: (() -> Unit)?, conteudo: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier.heightIn(min = 156.dp).clip(shape).background(fundo)
+            .then(if (borda != null) Modifier.border(2.dp, borda, shape) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+        content = conteudo,
+    )
 }
 
 /** Barra da nota com a linha branca no 15 (60%). */
 @Composable
-private fun BarraNota(nota: Int?) {
+private fun BarraNota(nota: Int?, grossura: androidx.compose.ui.unit.Dp = 14.dp) {
     var largura by remember { mutableIntStateOf(0) }
     val dens = LocalDensity.current
-    Box(Modifier.fillMaxWidth().height(24.dp).onSizeChanged { largura = it.width }, contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.fillMaxWidth().height(14.dp).clip(CircleShape).background(Color(0x38FFFFFF))) {
+    Box(Modifier.fillMaxWidth().height(grossura + 10.dp).onSizeChanged { largura = it.width }, contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(grossura).clip(CircleShape).background(Color(0x38FFFFFF))) {
             Box(Modifier.fillMaxWidth((nota ?: 0) / 25f).fillMaxHeight().clip(CircleShape).background(Cor.Amarelo))
         }
-        Box(Modifier.offset(x = with(dens) { (largura * 0.6f).toDp() }).width(3.dp).height(24.dp).clip(RoundedCornerShape(2.dp)).background(Color.White))
+        Box(Modifier.offset(x = with(dens) { (largura * 0.6f).toDp() }).width(3.dp).height(grossura + 10.dp).clip(RoundedCornerShape(2.dp)).background(Color.White))
     }
 }

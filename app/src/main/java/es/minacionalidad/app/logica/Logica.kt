@@ -219,3 +219,17 @@ fun listaPaises(lang: Lang, busca: String): List<Pais> {
     val resto = SPRITE.filter { it !in TOPO && filtra(it) }.map { Pais(it, nomePais(it, lang)) }.sortedWith { a, b -> col.compare(a.nome, b.nome) }
     return TOPO.filter { filtra(it) }.map { Pais(it, nomePais(it, lang)) } + resto
 }
+
+// ---------- Meta do dia (Início 3e) ----------
+
+/** Quantas respostas a pessoa deu hoje (dia de Madri). */
+fun feitasHoje(log: List<Resposta>, hoje: java.time.LocalDate = hojeMadrid()): Int = log.count { diaDe(it.at) == hoje }
+
+/** Dias seguidos com pelo menos uma resposta, contando até hoje (ou até ontem, se hoje ainda não estudou). */
+fun diasSeguidos(log: List<Resposta>, hoje: java.time.LocalDate = hojeMadrid()): Int {
+    val dias = log.mapNotNull { diaDe(it.at) }.toHashSet()
+    var d = if (hoje in dias) hoje else hoje.minusDays(1)
+    var n = 0
+    while (d in dias) { n++; d = d.minusDays(1) }
+    return n
+}
