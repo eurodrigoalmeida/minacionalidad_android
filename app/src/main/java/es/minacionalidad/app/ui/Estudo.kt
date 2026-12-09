@@ -206,6 +206,8 @@ fun ResultadoTela(vm: AppVM) {
             Botao(vm.t(cta), { vm.ir(Tela.AJUDA) }, Modifier.fillMaxWidth(), Cor.Amarelo, Cor.Vinho, raio = 14.dp, size = 17.sp, peso = FontWeight.ExtraBold)
         }
 
+        if (!sim && vm.oferecerLembrete) CartaoLembrete(vm)
+
         if (r.erradas.isNotEmpty()) {
             Txt(vm.t("oQueErrou"), 20.sp, FontWeight.Bold)
             r.erradas.forEach { w ->

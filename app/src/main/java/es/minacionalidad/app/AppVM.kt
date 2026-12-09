@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import es.minacionalidad.app.data.Audio
 import es.minacionalidad.app.data.Conteudo
+import es.minacionalidad.app.data.Push
 import es.minacionalidad.app.data.SemInternet
 import es.minacionalidad.app.data.Supabase
 import es.minacionalidad.app.data.SupabaseErro
@@ -40,7 +41,7 @@ enum class Estado { CARREGANDO, FORA, DENTRO }
 enum class Tela { INICIO, ASSUNTOS, PERGUNTA, RESULTADO, ERROS, EVOLUCAO, AJUDA, CONTA, DADOS, PRIVACIDADE }
 
 /** Recursos que só aparecem depois de ligados no painel (igual ao site). */
-private val DESLIGADOS_ATE_LIGAR = setOf("ajuda", "assinatura", "login_google", "login_apple", "instalar_app", "ouvir")
+private val DESLIGADOS_ATE_LIGAR = setOf("ajuda", "assinatura", "lembrete", "login_google", "login_apple", "instalar_app", "ouvir")
 
 /**
  * Estado do app (o mesmo papel do store.tsx do site).
@@ -156,6 +157,7 @@ class AppVM(app: Application) : AndroidViewModel(app) {
                 history = (0 until me.length()).map { me.getJSONObject(it).let { r -> ProvaFeita(r.getInt("score"), r.optStr("created_at")) } }
                 irRaiz(Tela.INICIO)
                 estado = Estado.DENTRO
+                registrarPush()
             } catch (e: SupabaseErro) {
                 if (e.status == 401 || sb.sessao == null) { sb.limpar(); estado = Estado.FORA } else { erroCarregar = true; estado = Estado.DENTRO }
             } catch (e: Exception) {
@@ -172,6 +174,42 @@ class AppVM(app: Application) : AndroidViewModel(app) {
         perfil = perfil.copy(idioma = l)
         prefs.edit().putString("idioma", l.codigo).apply()
         salvarNoBanco(JSONObject().put("idioma", l.codigo))
+        registrarPush()
+    }
+
+    // ---------- Lembrete (push) ----------
+
+    /** Recurso disponível: Firebase configurado no build e chave "lembrete" ligada para Android. */
+    val pushDisponivel: Boolean get() = Push.configurado && ligado("lembrete")
+    var pushLigado by mutableStateOf(Push.permitido(app)); private set
+
+    /** Cartão "Quer um lembrete?" no Resultado: só uma vez, e só se ainda não está ligado. */
+    private var oferecido by mutableStateOf(prefs.getBoolean("push.oferecido", false))
+    val oferecerLembrete: Boolean get() = pushDisponivel && !pushLigado && !oferecido
+    fun lembreteOferecido() { oferecido = true; prefs.edit().putBoolean("push.oferecido", true).apply() }
+    fun jaPediuPermissao(): Boolean = prefs.getBoolean("push.pedido", false)
+    fun marcarPedido() { prefs.edit().putBoolean("push.pedido", true).apply() }
+
+    /** Chamado depois da resposta da permissão (ou ao voltar das configurações). */
+    fun atualizarPush() {
+        pushLigado = Push.permitido(ctx)
+        registrarPush()
+    }
+
+    /** Guarda o celular no Supabase (função registrar_push) para receber o lembrete. */
+    fun registrarPush() {
+        if (!Push.configurado || !Push.permitido(ctx) || sb.sessao == null) return
+        viewModelScope.launch {
+            val token = Push.token() ?: return@launch
+            try {
+                sb.rpc("registrar_push", JSONObject()
+                    .put("p_token", token)
+                    .put("p_idioma", lang.codigo)
+                    .put("p_plataforma", "android")
+                    .put("p_fuso", java.util.TimeZone.getDefault().id))
+                prefs.edit().putString("push.token", token).remove("push.enviar").apply()
+            } catch (_: Exception) { prefs.edit().putBoolean("push.enviar", true).apply() }
+        }
     }
 
     fun salvarPerfil(nome: String? = null, nac: String? = null, dataProva: String? = null, meta: Int? = null) {
@@ -198,6 +236,11 @@ class AppVM(app: Application) : AndroidViewModel(app) {
     fun sair() {
         viewModelScope.launch {
             audio.parar()
+            prefs.getString("push.token", null)?.let { tk ->
+                try { sb.rpc("remover_push", JSONObject().put("p_token", tk)) } catch (_: Exception) { }
+                prefs.edit().remove("push.token").apply()
+                Push.apagarToken()
+            }
             sb.sair()
             limparLocal()
         }
