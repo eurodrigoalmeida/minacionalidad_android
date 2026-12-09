@@ -285,6 +285,14 @@ class AppVM(app: Application) : AndroidViewModel(app) {
 
     // ---------- Navegação e sessões de estudo ----------
 
+    // ---------- Guia do primeiro acesso ----------
+
+    var guia by mutableStateOf(false)
+    fun guiaVisto(): Boolean = prefs.getBoolean("guia.v1", false)
+    fun fecharGuia() { prefs.edit().putBoolean("guia.v1", true).apply(); guia = false }
+    /** "Ver o guia de novo", em Minha conta. */
+    fun abrirGuia() { irRaiz(Tela.INICIO); guia = true }
+
     fun ir(t: Tela) {
         audio.parar()
         if (t == tela) return

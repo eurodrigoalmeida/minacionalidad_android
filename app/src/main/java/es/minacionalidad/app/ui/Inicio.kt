@@ -1,5 +1,10 @@
 package es.minacionalidad.app.ui
 
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,10 +73,10 @@ private val PITCH_INICIO = listOf(Triple("p1t", "p1s", "p1c"), Triple("p2t", "p2
 
 /** Chamada de ajuda (muda a cada dia). Só com a chave "ajuda" ligada no painel. */
 @Composable
-fun AjudaInicio(vm: AppVM) {
+fun AjudaInicio(vm: AppVM, modifier: Modifier = Modifier) {
     if (!vm.ligado("ajuda")) return
     val (ti, su, cta) = PITCH_INICIO[(hojeMadrid().toEpochDay() % PITCH_INICIO.size).toInt()]
-    LinhaCartao(fundo = Cor.AmareloClaro, onClick = { vm.ir(Tela.AJUDA) }) {
+    LinhaCartao(modifier, fundo = Cor.AmareloClaro, onClick = { vm.ir(Tela.AJUDA) }) {
         Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Cor.Amarelo), contentAlignment = Alignment.Center) { Icone(Ico.WHATSAPP, Cor.Vinho, 24.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Txt(vm.t(ti), 17.sp, FontWeight.ExtraBold, altura = 1.3f)
@@ -95,12 +100,18 @@ fun Inicio(vm: AppVM) {
     val meta = vm.perfil.meta.coerceAtLeast(1)
     val hoje = feitasHoje(vm.log)
     val seguidos = diasSeguidos(vm.log)
+    val alvos = remember { AlvosGuia() }
+    val rolagem = rememberScrollState()
 
-    Pagina {
+    // Guia na primeira vez que a pessoa chega ao Início
+    LaunchedEffect(Unit) { if (!vm.guiaVisto()) { delay(500); vm.guia = true } }
+
+    CompositionLocalProvider(LocalAlvosGuia provides alvos) { Box(Modifier.fillMaxSize()) {
+    Pagina(rolagem) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Logo(24.dp, 20.sp, assinatura = vm.ligado("assinatura"))
             Spacer(Modifier.weight(1f))
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { vm.ir(Tela.CONTA) }, contentAlignment = Alignment.Center) {
+            Box(Modifier.alvoGuia("conta").size(44.dp).clip(CircleShape).clickable(role = Role.Button) { vm.ir(Tela.CONTA) }, contentAlignment = Alignment.Center) {
                 Avatar(vm.foto, vm.perfil.nome, 40.dp)
             }
         }
@@ -111,14 +122,14 @@ fun Inicio(vm: AppVM) {
         }
 
         // Meta de hoje + Continuar estudando
-        if (vm.ligado("estudar")) Cartao {
+        if (vm.ligado("estudar")) Cartao(Modifier.alvoGuia("estudar")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(vm.t("h5_meta"), 14.sp, FontWeight.Bold, Cor.Vermelho, modifier = Modifier.weight(1f))
-                if (seguidos > 0) Txt(vm.t("h5_dias", "n" to seguidos) + " 🔥", 14.sp, cor = Cor.Texto2)
+                if (seguidos > 0) Txt((if (seguidos == 1) vm.t("h5_dia1") else vm.t("h5_dias", "n" to seguidos)) + " 🔥", 14.sp, cor = Cor.Texto2)
             }
             Text(buildAnnotatedString {
                 append(hoje.toString())
-                withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, color = Cor.Texto2)) { append(" " + vm.t("h5_de", "m" to meta)) }
+                withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, color = Cor.Texto2)) { append(" " + if (hoje >= meta) vm.t("h5_batida") else vm.t("h5_de", "m" to meta)) }
             }, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 44.sp, color = Cor.Vinho)
             Barra(hoje / meta.toFloat(), Cor.Vermelho, Cor.Cinza, 14.dp)
             Botao(vm.t("h5_continuar"), vm::estudar, Modifier.fillMaxWidth(), altura = 58.dp, raio = 16.dp, size = 19.sp, icone = { Icone(Ico.LIVRO, Color.White, 22.dp) })
@@ -127,7 +138,7 @@ fun Inicio(vm: AppVM) {
         // Grade de atalhos grandes
         val atalhos = buildList<@Composable (Modifier) -> Unit> {
             if (comProva) add { m ->
-                Atalho(m, Cor.Amarelo, null, { vm.prova() }) {
+                Atalho(m.alvoGuia("prova"), Cor.Amarelo, null, { vm.prova() }) {
                     Box(Modifier.size(52.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Icone(Ico.RELOGIO, Cor.Vinho, 28.dp) }
                     Column { Txt(vm.t("tx_prova"), 19.sp, FontWeight.ExtraBold, altura = 1.2f); Txt(vm.t("tx_provaSub"), 14.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
@@ -138,7 +149,7 @@ fun Inicio(vm: AppVM) {
                     nota == null && comProva -> ({ vm.prova() })
                     else -> null
                 }
-                Atalho(m, Cor.Vinho, null, clique) {
+                Atalho(m.alvoGuia("nota"), Cor.Vinho, null, clique) {
                     Txt(if (comProva) vm.t("tn_titulo") else vm.t("tx_nota"), 14.sp, cor = Cor.RosaClaro, altura = 1.25f)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(buildAnnotatedString {
@@ -160,13 +171,13 @@ fun Inicio(vm: AppVM) {
                 }
             }
             if (vm.ligado("assuntos")) add { m ->
-                Atalho(m, Color.White, Cor.Linha, { vm.ir(Tela.ASSUNTOS) }) {
+                Atalho(m.alvoGuia("assuntos"), Color.White, Cor.Linha, { vm.ir(Tela.ASSUNTOS) }) {
                     Box(Modifier.size(52.dp).clip(CircleShape).background(Cor.RosaClaro), contentAlignment = Alignment.Center) { Icone(Ico.GRADE, Cor.Vinho, 28.dp) }
                     Column { Txt(vm.t("tx_assunto"), 19.sp, FontWeight.ExtraBold, altura = 1.2f); Txt(vm.t("h5_temas"), 14.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
             }
             if (vm.ligado("erros")) add { m ->
-                Atalho(m, Color.White, Cor.Linha, { vm.ir(Tela.ERROS) }) {
+                Atalho(m.alvoGuia("erros"), Color.White, Cor.Linha, { vm.ir(Tela.ERROS) }) {
                     Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFFFCE7E9)), contentAlignment = Alignment.Center) { Icone(Ico.ALERTA, Cor.Erro, 28.dp) }
                     Column { Txt(vm.t("tx_erros"), 19.sp, FontWeight.ExtraBold, altura = 1.2f); Txt("${c.errIds.size} ${vm.t("tx_paraRevisar")}", 14.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
@@ -179,7 +190,7 @@ fun Inicio(vm: AppVM) {
             }
         }
 
-        AjudaInicio(vm)
+        AjudaInicio(vm, Modifier.alvoGuia("ajuda"))
 
         Cartao {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -196,6 +207,9 @@ fun Inicio(vm: AppVM) {
             Icone(SETA, Cor.Vinho, 22.dp, 2.5f)
         }
     }
+    if (vm.guia) Guia(vm, alvos, rolagem)
+    } }
+
 }
 
 private const val ESTRELA = "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"

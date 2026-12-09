@@ -1,5 +1,6 @@
 package es.minacionalidad.app.ui
 
+import androidx.compose.foundation.ScrollState
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -327,9 +328,9 @@ fun Pilula(texto: String, fundo: Color, cor: Color, size: TextUnit = 14.sp) {
 
 /** Página que rola, com o espaçamento padrão do celular (V7). */
 @Composable
-fun Pagina(conteudo: @Composable ColumnScope.() -> Unit) {
+fun Pagina(rolagem: ScrollState? = null, conteudo: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Cor.Creme).verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().background(Cor.Creme).verticalScroll(rolagem ?: rememberScrollState())
             .statusBarsPadding().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         content = conteudo,
