@@ -30,6 +30,13 @@ android {
         // ID do cliente "Web" do Google (o mesmo do site). O cliente Android só precisa existir no Google Cloud.
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${cfg("google.webClientId", "539221300734-isrcou8nltbcnde17ph2keatp952q52r.apps.googleusercontent.com")}\"")
         buildConfigField("String", "SITE_URL", "\"https://minacionalidad.es\"")
+        // Firebase (só entrega as notificações). Valores públicos do app registrado no Firebase;
+        // vazio = notificações desligadas no app. Dá para trocar no local.properties.
+        // Valores públicos do app no Firebase (os mesmos do google-services.json; não são segredo)
+        buildConfigField("String", "FCM_APP_ID", "\"${cfg("fcm.appId", "1:539221300734:android:ea7b6ad85f48f66fce5caf")}\"")
+        buildConfigField("String", "FCM_API_KEY", "\"${cfg("fcm.apiKey", "AIzaSyDPCrS_WtYX2RjREBxAqTxNVht51wSykks")}\"")
+        buildConfigField("String", "FCM_PROJECT_ID", "\"${cfg("fcm.projectId", "mi-nacionalidad")}\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"${cfg("fcm.senderId", "539221300734")}\"")
     }
 
     buildTypes {
@@ -71,6 +78,10 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
+    // Notificações (Firebase Cloud Messaging, sem o plugin google-services: o app inicia o Firebase sozinho)
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
