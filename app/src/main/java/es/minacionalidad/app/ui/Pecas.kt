@@ -127,9 +127,20 @@ fun IconeQuadrado(s: Dp) {
 /** Nome numa cor só. Com a chave "assinatura" ligada no painel, mostra "by HolaNomad" embaixo, à direita. */
 @Composable
 fun NomeMarca(size: TextUnit, cor: Color = Cor.Vermelho, assinatura: Boolean = false) {
-    Column(horizontalAlignment = Alignment.End) {
+    // A assinatura fica pendurada embaixo, à direita, sem ocupar altura: o nome não sai do lugar
+    // (fica centrado com a bandeira, igual a quando a chave está desligada).
+    androidx.compose.ui.layout.Layout(content = {
         Txt("Mi Nacionalidad", size, FontWeight.Medium, cor, Grotesk, 1f, maxLinhas = 1)
-        if (assinatura) Txt("by HolaNomad", (size.value * 0.42f).coerceAtLeast(11f).sp, FontWeight.Medium, if (cor == Color.White) Color(0xFFF2B8CF) else Cor.Vinho, Grotesk, 1.1f)
+        if (assinatura) Txt("by HolaNomad", (size.value * 0.42f).coerceAtLeast(11f).sp, FontWeight.Medium, if (cor == Color.White) Color(0xFFF2B8CF) else Cor.Vinho, Grotesk, 1.1f, maxLinhas = 1)
+    }) { medidas, c ->
+        val livre = c.copy(minWidth = 0, minHeight = 0)
+        val nome = medidas[0].measure(livre)
+        val by = medidas.getOrNull(1)?.measure(livre.copy(maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+        val w = maxOf(nome.width, by?.width ?: 0)
+        layout(w, nome.height) {
+            nome.place(w - nome.width, 0)
+            by?.place(w - by.width, nome.height + (size.toPx() * 0.12f).toInt())
+        }
     }
 }
 
