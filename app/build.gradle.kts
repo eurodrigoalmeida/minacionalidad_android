@@ -32,8 +32,9 @@ android {
         buildConfigField("String", "SITE_URL", "\"https://minacionalidad.es\"")
         // Firebase (só entrega as notificações). Valores públicos do app registrado no Firebase;
         // vazio = notificações desligadas no app. Dá para trocar no local.properties.
-        buildConfigField("String", "FCM_APP_ID", "\"${cfg("fcm.appId", "")}\"")
-        buildConfigField("String", "FCM_API_KEY", "\"${cfg("fcm.apiKey", "")}\"")
+        // Valores públicos do app no Firebase (os mesmos do google-services.json; não são segredo)
+        buildConfigField("String", "FCM_APP_ID", "\"${cfg("fcm.appId", "1:539221300734:android:ea7b6ad85f48f66fce5caf")}\"")
+        buildConfigField("String", "FCM_API_KEY", "\"${cfg("fcm.apiKey", "AIzaSyDPCrS_WtYX2RjREBxAqTxNVht51wSykks")}\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"${cfg("fcm.projectId", "mi-nacionalidad")}\"")
         buildConfigField("String", "FCM_SENDER_ID", "\"${cfg("fcm.senderId", "539221300734")}\"")
     }
