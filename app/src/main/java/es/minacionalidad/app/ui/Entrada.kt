@@ -1,9 +1,6 @@
 package es.minacionalidad.app.ui
 
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.layout
 import android.app.Activity
 import androidx.compose.foundation.Image
@@ -110,6 +107,12 @@ fun Login(vm: AppVM) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
             Box(Modifier.fillMaxWidth().height(if (comEmail) alturaFoto * 0.45f else alturaFoto)) {
                 Image(painterResource(R.drawable.foto_login), vm.t("fotoCasal"), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                // Sombra para cima: escurece a base da foto logo acima do painel (que sobe 24 dp)
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(56.dp).background(
+                        Brush.verticalGradient(0f to Color.Transparent, 0.57f to Color(0x66000000), 1f to Color(0x66000000)),
+                    ),
+                )
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.shadow(6.dp, CircleShape).clip(CircleShape).background(Cor.Amarelo).padding(horizontal = 15.dp, vertical = 9.dp)) {
                         Txt(vm.t("tx_pill"), 16.sp, FontWeight.ExtraBold, Cor.Vinho, altura = 1.1f)
@@ -130,14 +133,6 @@ fun Login(vm: AppVM) {
                     }
                     .fillMaxWidth()
                     .heightIn(min = alturaPainel)
-                    // Sombra suave para cima, por cima da foto
-                    .drawBehind {
-                        val h = 24.dp.toPx()
-                        drawRect(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color(0x59000000)), startY = -h, endY = 8.dp.toPx()),
-                            topLeft = Offset(0f, -h), size = Size(size.width, h + 8.dp.toPx()),
-                        )
-                    }
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(Cor.Creme)
                     .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)
