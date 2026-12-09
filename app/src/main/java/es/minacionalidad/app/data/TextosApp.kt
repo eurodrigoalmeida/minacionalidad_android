@@ -8,6 +8,8 @@ import es.minacionalidad.app.logica.Lang
  */
 val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
     Lang.PT to mapOf(
+        "h5_dia1" to "1 dia seguido",
+        "h5_batida" to "perguntas. Meta batida!",
         "h5_meta" to "META DE HOJE",
         "h5_de" to "de {m} perguntas",
         "h5_dias" to "{n} dias seguidos",
@@ -44,6 +46,8 @@ val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
         "apagarConfirma" to "Apagar todas as respostas e provas?",
     ),
     Lang.ES to mapOf(
+        "h5_dia1" to "1 día seguido",
+        "h5_batida" to "preguntas. ¡Meta cumplida!",
         "h5_meta" to "META DE HOY",
         "h5_de" to "de {m} preguntas",
         "h5_dias" to "{n} días seguidos",
@@ -80,6 +84,8 @@ val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
         "apagarConfirma" to "¿Borrar todas las respuestas y exámenes?",
     ),
     Lang.EN to mapOf(
+        "h5_dia1" to "1 day streak",
+        "h5_batida" to "questions. Goal reached!",
         "h5_meta" to "TODAY’S GOAL",
         "h5_de" to "of {m} questions",
         "h5_dias" to "{n} day streak",

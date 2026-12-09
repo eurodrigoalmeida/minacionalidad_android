@@ -125,11 +125,11 @@ fun Inicio(vm: AppVM) {
         if (vm.ligado("estudar")) Cartao(Modifier.alvoGuia("estudar")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(vm.t("h5_meta"), 14.sp, FontWeight.Bold, Cor.Vermelho, modifier = Modifier.weight(1f))
-                if (seguidos > 0) Txt(vm.t("h5_dias", "n" to seguidos) + " 🔥", 14.sp, cor = Cor.Texto2)
+                if (seguidos > 0) Txt((if (seguidos == 1) vm.t("h5_dia1") else vm.t("h5_dias", "n" to seguidos)) + " 🔥", 14.sp, cor = Cor.Texto2)
             }
             Text(buildAnnotatedString {
                 append(hoje.toString())
-                withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, color = Cor.Texto2)) { append(" " + vm.t("h5_de", "m" to meta)) }
+                withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, color = Cor.Texto2)) { append(" " + if (hoje >= meta) vm.t("h5_batida") else vm.t("h5_de", "m" to meta)) }
             }, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 44.sp, color = Cor.Vinho)
             Barra(hoje / meta.toFloat(), Cor.Vermelho, Cor.Cinza, 14.dp)
             Botao(vm.t("h5_continuar"), vm::estudar, Modifier.fillMaxWidth(), altura = 58.dp, raio = 16.dp, size = 19.sp, icone = { Icone(Ico.LIVRO, Color.White, 22.dp) })
