@@ -125,11 +125,15 @@ fun EvolucaoTela(vm: AppVM) {
             Txt(vm.t("suasProvas"), 19.sp, FontWeight.Bold)
             Txt("${vm.t("notaHoje")} ${if (c.temNota) "${c.nota} ${vm.t("tx_de25")}" else "–"}", 15.sp, cor = Cor.Texto2)
             if (ult.isNotEmpty()) {
+                // Legenda da linha do 15 fora do gráfico: nunca fica atrás de uma barra
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.width(22.dp).height(2.dp).background(Cor.Verde))
+                    Txt(vm.t("passaCom"), 14.sp, FontWeight.Bold, Cor.Verde)
+                }
                 Box(Modifier.fillMaxWidth().height(170.dp)) {
                     // linha do 15
                     val linha15 = (NOTA_PASSA / 25f * 130f).dp
                     Box(Modifier.align(Alignment.BottomStart).padding(bottom = linha15).fillMaxWidth().height(2.dp).background(Cor.Verde))
-                    Txt(vm.t("passaCom"), 13.sp, FontWeight.Bold, Cor.Verde, modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = linha15 + 4.dp).background(Color.White).padding(horizontal = 4.dp))
                     Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
                         ult.forEach { h ->
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
