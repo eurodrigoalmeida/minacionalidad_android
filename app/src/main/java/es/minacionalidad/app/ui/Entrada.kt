@@ -1,6 +1,8 @@
 package es.minacionalidad.app.ui
 
 import androidx.compose.ui.graphics.Brush
+import es.minacionalidad.app.logica.REGRAS_SENHA
+import es.minacionalidad.app.logica.senhaForte
 import androidx.compose.ui.layout.layout
 import android.app.Activity
 import androidx.compose.foundation.Image
@@ -217,6 +219,7 @@ fun FormEmail(vm: AppVM, modifier: Modifier = Modifier) {
     var aba by remember { mutableStateOf("criar") }
     var email by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
+    var confirma by remember { mutableStateOf("") }
     var ver by remember { mutableStateOf(false) }
     var erro by remember { mutableStateOf("") }
     var enviando by remember { mutableStateOf(false) }
@@ -226,7 +229,10 @@ fun FormEmail(vm: AppVM, modifier: Modifier = Modifier) {
         erro = ""
         val em = email.trim().lowercase()
         if (!Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$").matches(em)) { erro = vm.t("errEmail"); return }
-        if (senha.length < 8) { erro = vm.t("errSenha"); return }
+        if (aba == "criar") {
+            if (!senhaForte(senha)) { erro = vm.t("errSenha"); return }
+            if (confirma != senha) { erro = vm.t("errConfirma"); return }
+        } else if (senha.isEmpty()) { erro = vm.t("errLogin"); return }
         enviando = true
         escopo.launch {
             try {
@@ -266,12 +272,44 @@ fun FormEmail(vm: AppVM, modifier: Modifier = Modifier) {
         CampoTexto(senha, { senha = it }, vm.t("senha"), dica = if (aba == "criar") vm.t("senhaPhNova") else vm.t("senhaPh"), tipo = KeyboardType.Password, senha = !ver, fim = {
             Txt(if (ver) vm.t("esconder") else vm.t("mostrar"), 14.sp, FontWeight.SemiBold, modifier = Modifier.padding(end = 6.dp).clip(RoundedCornerShape(8.dp)).background(Cor.Cinza).clickable { ver = !ver }.padding(horizontal = 12.dp, vertical = 8.dp))
         })
+        if (aba == "criar") {
+            CampoTexto(confirma, { confirma = it }, vm.t("confirmarSenha"), dica = vm.t("confirmarPh"), tipo = KeyboardType.Password, senha = !ver)
+            Requisitos(vm, senha, confirma)
+        }
         if (erro.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Cor.ErroClaro).padding(14.dp)) { Txt(erro, 16.sp, FontWeight.SemiBold, Cor.Erro) }
         Botao(
             if (enviando) vm.t("umMomento") else if (aba == "criar") vm.t("criarMinhaConta") else vm.t("entrar"),
             ::enviar, Modifier.fillMaxWidth(), ativo = !enviando,
         )
         if (aba == "entrar") Txt(vm.t("esqueceu"), 14.sp, cor = Cor.Texto2, alinhar = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** Lista que vai se marcando enquanto a pessoa digita (igual ao Requisitos do site, Senha.tsx). */
+@Composable
+private fun Requisitos(vm: AppVM, senha: String, confirma: String) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFF7F5F5)).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Txt(vm.t("reqTitulo"), 14.sp, FontWeight.Bold, Color(0xFF4A4344))
+        REGRAS_SENHA.forEach { (k, ok) -> ItemReq(ok(senha), vm.t(k)) }
+        val iguais = confirma.isNotEmpty() && confirma == senha
+        ItemReq(iguais, vm.t(if (confirma.isNotEmpty() && !iguais) "senhasDiferentes" else "senhasIguais"))
+    }
+}
+
+@Composable
+private fun ItemReq(ok: Boolean, texto: String) {
+    val verde = Color(0xFF1E7A3C)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            Modifier.size(22.dp).clip(CircleShape)
+                .background(if (ok) verde else Color.Transparent)
+                .border(if (ok) 0.dp else 2.dp, if (ok) verde else Color(0xFFB5B1B1), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { if (ok) Txt("✓", 13.sp, FontWeight.Bold, Color.White) }
+        Txt(texto, 15.sp, if (ok) FontWeight.Bold else FontWeight.Medium, if (ok) verde else Color(0xFF6E6868))
     }
 }
 
