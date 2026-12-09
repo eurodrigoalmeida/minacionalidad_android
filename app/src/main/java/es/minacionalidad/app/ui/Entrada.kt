@@ -106,6 +106,7 @@ fun Login(vm: AppVM) {
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Cor.Creme)) {
         val alturaFoto = (maxHeight * 0.56f).coerceIn(220.dp, 520.dp)
+        val altTela = maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
             Box(Modifier.fillMaxWidth().height(if (comEmail) alturaFoto * 0.45f else alturaFoto)) {
                 Image(painterResource(R.drawable.foto_login), vm.t("fotoCasal"), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -118,7 +119,7 @@ fun Login(vm: AppVM) {
                 }
             }
             val sobe = 24.dp
-            val alturaPainel = maxHeight - (if (comEmail) alturaFoto * 0.45f else alturaFoto) + sobe
+            val alturaPainel = altTela - (if (comEmail) alturaFoto * 0.45f else alturaFoto) + sobe
             Column(
                 Modifier
                     // Sobe 24 dp sobre a foto sem deixar buraco embaixo
