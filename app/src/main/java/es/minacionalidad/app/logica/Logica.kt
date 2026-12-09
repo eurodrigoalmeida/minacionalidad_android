@@ -233,3 +233,15 @@ fun diasSeguidos(log: List<Resposta>, hoje: java.time.LocalDate = hojeMadrid()):
     while (d in dias) { n++; d = d.minusDays(1) }
     return n
 }
+
+// ---------- Senha (as mesmas regras do Supabase Auth e do site: Senha.tsx) ----------
+
+/** Itens da lista "Sua senha precisa ter" (chave do texto, teste). Letras com acento não contam, como no Supabase. */
+val REGRAS_SENHA: List<Pair<String, (String) -> Boolean>> = listOf(
+    "req8" to { s -> s.length >= 8 },
+    "reqMin" to { s -> s.any { it in 'a'..'z' } },
+    "reqMai" to { s -> s.any { it in 'A'..'Z' } },
+    "reqNum" to { s -> s.any { it in '0'..'9' } },
+)
+
+fun senhaForte(s: String): Boolean = s.length <= 72 && REGRAS_SENHA.all { it.second(s) }
