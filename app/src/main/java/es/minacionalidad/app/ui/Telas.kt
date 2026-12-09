@@ -339,6 +339,7 @@ fun ContaTela(vm: AppVM) {
             }
         }
         BotaoLinha("${vm.t("comecarZero")} (${vm.t("apagaProgresso")})", { confirmarZerar = true }, Modifier.fillMaxWidth(), altura = 54.dp)
+        BotaoLinha(vm.t("verGuia"), vm::abrirGuia, Modifier.fillMaxWidth(), altura = 54.dp)
         BotaoLinha(vm.t("privacidade"), { vm.ir(Tela.PRIVACIDADE) }, Modifier.fillMaxWidth(), altura = 54.dp)
         BotaoLinha(vm.t("sairConta"), { vm.sair() }, Modifier.fillMaxWidth(), altura = 54.dp, peso = FontWeight.Bold)
         Botao(vm.t("excluirConta"), { confirmarExcluir = true }, Modifier.fillMaxWidth(), Color.White, Cor.Erro, Cor.Erro, altura = 54.dp, raio = 14.dp, size = 17.sp, ativo = !excluindo)
