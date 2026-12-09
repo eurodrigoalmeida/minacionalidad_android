@@ -1,5 +1,10 @@
 package es.minacionalidad.app.ui
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.layout
 import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -112,9 +117,26 @@ fun Login(vm: AppVM) {
                     SeletorIdioma(vm)
                 }
             }
+            val sobe = 24.dp
+            val alturaPainel = maxHeight - (if (comEmail) alturaFoto * 0.45f else alturaFoto) + sobe
             Column(
-                Modifier.offset(y = (-24).dp).fillMaxWidth()
-                    .shadow(18.dp, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                Modifier
+                    // Sobe 24 dp sobre a foto sem deixar buraco embaixo
+                    .layout { m, c ->
+                        val p = m.measure(c)
+                        val d = sobe.roundToPx()
+                        layout(p.width, (p.height - d).coerceAtLeast(0)) { p.place(0, -d) }
+                    }
+                    .fillMaxWidth()
+                    .heightIn(min = alturaPainel)
+                    // Sombra suave para cima, por cima da foto
+                    .drawBehind {
+                        val h = 18.dp.toPx()
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color(0x33000000)), startY = -h, endY = 8.dp.toPx()),
+                            topLeft = Offset(0f, -h), size = Size(size.width, h + 8.dp.toPx()),
+                        )
+                    }
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(Cor.Creme)
                     .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)
