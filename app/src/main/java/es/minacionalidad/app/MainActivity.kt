@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import es.minacionalidad.app.ui.AjudaTela
+import es.minacionalidad.app.ui.AssessoriaTela
 import es.minacionalidad.app.ui.AssuntosTela
 import es.minacionalidad.app.ui.Bandeira
 import es.minacionalidad.app.ui.Botao
@@ -106,7 +106,7 @@ private fun Dentro(vm: AppVM) {
         Tela.RESULTADO -> ResultadoTela(vm)
         Tela.ERROS -> ErrosTela(vm)
         Tela.EVOLUCAO -> EvolucaoTela(vm)
-        Tela.AJUDA -> AjudaTela(vm)
+        Tela.AJUDA -> AssessoriaTela(vm)
         Tela.CONTA -> ContaTela(vm)
         Tela.PRIVACIDADE -> PrivacidadeTela(vm)
     }
