@@ -131,10 +131,17 @@ class Supabase(ctx: Context) {
     suspend fun delete(tabela: String, filtro: String) { http("DELETE", "/rest/v1/$tabela?$filtro", null, extra = mapOf("Prefer" to "return=minimal")) }
     suspend fun rpc(funcao: String, args: JSONObject = JSONObject()): Any? = http("POST", "/rest/v1/rpc/$funcao", args.toString())
 
-    /** Chaves liga/desliga do painel: qualquer um lê, mesmo sem login. */
+    /**
+     * Chaves liga/desliga do painel: qualquer um lê, mesmo sem login.
+     * Cada chave tem valor por plataforma; o app usa a coluna "android" (e "enabled" se ela ainda não existir).
+     */
     suspend fun flags(): Map<String, Boolean> {
-        val arr = http("GET", "/rest/v1/feature_flags?select=key,enabled", null, autenticado = false) as JSONArray
-        return (0 until arr.length()).associate { arr.getJSONObject(it).let { o -> o.getString("key") to o.getBoolean("enabled") } }
+        val arr = http("GET", "/rest/v1/feature_flags?select=*", null, autenticado = false) as JSONArray
+        return (0 until arr.length()).associate { i ->
+            val o = arr.getJSONObject(i)
+            val valor = if (o.has("android") && !o.isNull("android")) o.getBoolean("android") else o.getBoolean("enabled")
+            o.getString("key") to valor
+        }
     }
 
     fun urlAudio(id: Int) = "$url/storage/v1/object/public/audios/perguntas/$id.mp3"
