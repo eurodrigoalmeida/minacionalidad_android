@@ -124,7 +124,7 @@ fun Inicio(vm: AppVM) {
         }
 
         // Meta de hoje + Continuar estudando
-        if (vm.ligado("estudar")) Cartao(Modifier.alvoGuia("estudar")) {
+        if (vm.ligado("estudar")) Cartao(Modifier.alvoGuia("estudar"), borda = Cor.Linha) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(vm.t("h5_meta"), 14.sp, FontWeight.Bold, Cor.Vermelho, modifier = Modifier.weight(1f))
                 if (seguidos > 0) Txt((if (seguidos == 1) vm.t("h5_dia1") else vm.t("h5_dias", "n" to seguidos)) + " 🔥", 14.sp, cor = Cor.Texto2)
@@ -194,7 +194,7 @@ fun Inicio(vm: AppVM) {
 
         AjudaInicio(vm, Modifier.alvoGuia("ajuda"))
 
-        Cartao {
+        Cartao(borda = Cor.Linha) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF1C7)), contentAlignment = Alignment.Center) { Icone(ESTRELA, Cor.Ouro, 20.dp) }
                 Column {
@@ -207,7 +207,7 @@ fun Inicio(vm: AppVM) {
             Botao(vm.t("tx_responder"), vm::dia, Modifier.fillMaxWidth(), Color.White, Cor.Vinho, Cor.Vinho, altura = 50.dp, raio = 14.dp, size = 17.sp)
         }
 
-        LinhaCartao(onClick = { vm.ir(Tela.CONTA) }) {
+        LinhaCartao(borda = Cor.Linha, onClick = { vm.ir(Tela.CONTA) }) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFE6EEF8)), contentAlignment = Alignment.Center) { Icone(Ico.CALENDARIO, Color(0xFF1E4F8F), 24.dp) }
             Column(Modifier.weight(1f)) { Txt(provaT, 18.sp, FontWeight.Bold); Txt(provaS, 15.sp, cor = Cor.Texto2) }
             Icone(SETA, Cor.Vinho, 22.dp, 2.5f)
