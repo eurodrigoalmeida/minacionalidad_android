@@ -1,5 +1,6 @@
 package es.minacionalidad.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -50,7 +51,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) lerAbrir(intent)
         setContent { TemaMiNacionalidad { App(vm) } }
+    }
+
+    // Toque na notificação com o app já aberto
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        lerAbrir(intent)
+    }
+
+    /** A notificação diária manda abrir=dia: abre direto na pergunta do dia. */
+    private fun lerAbrir(intent: Intent?) {
+        val abrir = intent?.getStringExtra("abrir") ?: return
+        intent.removeExtra("abrir")
+        vm.abrirPeloAviso(abrir)
     }
 
     override fun onStop() {

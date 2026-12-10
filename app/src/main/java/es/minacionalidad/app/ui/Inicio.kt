@@ -53,6 +53,7 @@ import es.minacionalidad.app.logica.diasSeguidos
 import es.minacionalidad.app.logica.feitasHoje
 import es.minacionalidad.app.logica.hojeMadrid
 import es.minacionalidad.app.logica.notaDaProva
+import es.minacionalidad.app.logica.motivoDoDia
 import es.minacionalidad.app.logica.perguntaDoDia
 import java.time.LocalDate
 
@@ -96,6 +97,7 @@ fun Inicio(vm: AppVM) {
     val apto = nota != null && nota >= NOTA_PASSA
     val primeiro = vm.perfil.nome.trim().split(" ").firstOrNull().orEmpty()
     val dia = perguntaDoDia(vm.banco)
+    val motivo = motivoDoDia(vm.banco, vm.lang)
     val (provaT, provaS) = textoProva(vm, vm.perfil)
     val meta = vm.perfil.meta.coerceAtLeast(1)
     val hoje = feitasHoje(vm.log)
@@ -195,7 +197,11 @@ fun Inicio(vm: AppVM) {
         Cartao {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF1C7)), contentAlignment = Alignment.Center) { Icone(ESTRELA, Cor.Ouro, 20.dp) }
-                Txt(vm.t("tx_dia"), 14.sp, FontWeight.Bold, Cor.Ouro)
+                Column {
+                    Txt(vm.t("tx_dia"), 14.sp, FontWeight.Bold, Cor.Ouro)
+                    // Data especial: diz por que é esta pergunta hoje
+                    if (motivo != null) Txt(motivo, 14.sp, cor = Cor.Texto2)
+                }
             }
             Txt(dia.texto, 18.sp, FontWeight.SemiBold)
             Botao(vm.t("tx_responder"), vm::dia, Modifier.fillMaxWidth(), Color.White, Cor.Vinho, Cor.Vinho, altura = 50.dp, raio = 14.dp, size = 17.sp)

@@ -158,6 +158,7 @@ class AppVM(app: Application) : AndroidViewModel(app) {
                 irRaiz(Tela.INICIO)
                 estado = Estado.DENTRO
                 registrarPush()
+                pendente?.let { pendente = null; abrirPeloAviso(it) }
             } catch (e: SupabaseErro) {
                 if (e.status == 401 || sb.sessao == null) { sb.limpar(); estado = Estado.FORA } else { erroCarregar = true; estado = Estado.DENTRO }
             } catch (e: Exception) {
@@ -366,6 +367,14 @@ class AppVM(app: Application) : AndroidViewModel(app) {
     fun revisarErros() = iniciar(Modo.ERROS, calcular(banco, log).errIds.shuffled().take(10))
     fun revisarDesde(id: Int) = iniciar(Modo.ERROS, listOf(id) + calcular(banco, log).errIds.filter { it != id }.shuffled().take(9))
     fun dia() = iniciar(Modo.DIA, listOf(perguntaDoDia(banco).id))
+
+    // Notificação tocada antes de a conta carregar: guarda e abre depois
+    private var pendente: String? = null
+
+    fun abrirPeloAviso(abrir: String) {
+        if (estado != Estado.DENTRO || erroCarregar) { pendente = abrir; return }
+        if (abrir == "dia" && sessao == null) dia()
+    }
 
     fun terminar() {
         val s = sessao ?: return

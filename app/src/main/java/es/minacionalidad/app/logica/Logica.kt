@@ -80,7 +80,14 @@ fun normIso(s: String): String {
 fun agoraIso(): String = Instant.now().toString()
 fun diaMes(iso: String?): String = (diaDe(iso) ?: hojeMadrid()).format(DateTimeFormatter.ofPattern("dd/MM"))
 
-class Banco(val perguntas: List<Pergunta>, val explicacoes: Map<Lang, Map<Int, Explicacao>>) {
+/** Data do ano ligada a uma pergunta (assets/datas.json, cópia de web/src/data/datas.json). Chave "MM-dd". */
+data class DataEspecial(val id: Int, val motivo: Map<Lang, String>)
+
+class Banco(
+    val perguntas: List<Pergunta>,
+    val explicacoes: Map<Lang, Map<Int, Explicacao>>,
+    val datas: Map<String, DataEspecial> = emptyMap(),
+) {
     val porId: Map<Int, Pergunta> = perguntas.associateBy { it.id }
     val idsPorAssunto: Map<Int, List<Int>> = perguntas.groupBy { tOf(it.id) }.mapValues { e -> e.value.map { it.id } }
     val todosIds: List<Int> = perguntas.map { it.id }
@@ -167,10 +174,21 @@ fun corrigir(banco: Banco, s: Sessao): Resultado {
     return Resultado(s.modo, score, s.ids.size, erradas)
 }
 
-fun perguntaDoDia(banco: Banco): Pergunta {
-    val dayN = hojeMadrid().toEpochDay()
+private val MES_DIA = DateTimeFormatter.ofPattern("MM-dd")
+
+private fun dataEspecial(banco: Banco, hoje: LocalDate): DataEspecial? =
+    banco.datas[hoje.format(MES_DIA)]?.takeIf { banco.porId.containsKey(it.id) }
+
+/** Em datas especiais (ex.: 30/01, aniversário do rei) a pergunta tem a ver com o dia; senão, rodízio. Igual ao site. */
+fun perguntaDoDia(banco: Banco, hoje: LocalDate = hojeMadrid()): Pergunta {
+    dataEspecial(banco, hoje)?.let { return banco.porId.getValue(it.id) }
+    val dayN = hoje.toEpochDay()
     return banco.perguntas[(dayN % banco.perguntas.size).toInt()]
 }
+
+/** Por que a pergunta de hoje foi escolhida (só em data especial), no idioma da pessoa. */
+fun motivoDoDia(banco: Banco, lang: Lang, hoje: LocalDate = hojeMadrid()): String? =
+    dataEspecial(banco, hoje)?.motivo?.get(lang)
 
 /** Nota da última prova de treino, e se vale refazer (3 dias ou 30 respostas depois). */
 data class NotaProva(val nota: Int, val dias: Int, val depois: Int, val refazer: Boolean)

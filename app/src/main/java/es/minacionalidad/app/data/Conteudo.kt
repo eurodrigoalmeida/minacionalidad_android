@@ -2,6 +2,7 @@ package es.minacionalidad.app.data
 
 import android.content.Context
 import es.minacionalidad.app.logica.Banco
+import es.minacionalidad.app.logica.DataEspecial
 import es.minacionalidad.app.logica.Explicacao
 import es.minacionalidad.app.logica.Lang
 import es.minacionalidad.app.logica.Pergunta
@@ -38,7 +39,15 @@ object Conteudo {
             Lang.ES to lerExp(ctx, "explicacoes.es.json"),
             Lang.EN to lerExp(ctx, "explicacoes.en.json"),
         )
-        return Banco(qs, exp)
+        return Banco(qs, exp, lerDatas(ctx))
+    }
+
+    private fun lerDatas(ctx: Context): Map<String, DataEspecial> {
+        val o = JSONObject(ler(ctx, "datas.json"))
+        return o.keys().asSequence().associateWith { k ->
+            val d = o.getJSONObject(k)
+            DataEspecial(d.getInt("id"), Lang.entries.associateWith { d.optString(it.codigo) })
+        }
     }
 
     private fun lerExp(ctx: Context, nome: String): Map<Int, Explicacao> {
