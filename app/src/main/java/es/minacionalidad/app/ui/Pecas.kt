@@ -341,8 +341,9 @@ fun Pilula(texto: String, fundo: Color, cor: Color, size: TextUnit = 14.sp) {
 @Composable
 fun Pagina(rolagem: ScrollState? = null, conteudo: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Cor.Creme).verticalScroll(rolagem ?: rememberScrollState())
-            .statusBarsPadding().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
+        // Barra de status fora da rolagem: o conteúdo não passa por baixo da hora/bateria
+        Modifier.fillMaxSize().background(Cor.Creme).statusBarsPadding().verticalScroll(rolagem ?: rememberScrollState())
+            .navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         content = conteudo,
     )
