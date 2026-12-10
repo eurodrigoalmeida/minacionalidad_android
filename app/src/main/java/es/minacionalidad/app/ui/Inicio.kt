@@ -133,7 +133,7 @@ fun Inicio(vm: AppVM) {
                 append(hoje.toString())
                 withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Normal, color = Color(0xFFFFE3E5))) { append(" " + if (hoje >= meta) vm.t("h5_batida") else vm.t("h5_de", "m" to meta)) }
             }, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 44.sp, color = Color.White)
-            Barra(hoje / meta.toFloat(), Color.White, Color.White.copy(alpha = 0.3f), 14.dp)
+            Barra(hoje / meta.toFloat(), Cor.Amarelo, Color.White.copy(alpha = 0.3f), 14.dp)
             Botao(vm.t("h5_continuar"), vm::estudar, Modifier.fillMaxWidth(), Color.White, Cor.Vermelho, altura = 58.dp, raio = 16.dp, size = 19.sp, icone = { Icone(Ico.LIVRO, Cor.Vermelho, 22.dp) })
         }
 
