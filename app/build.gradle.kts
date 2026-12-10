@@ -26,7 +26,7 @@ android {
     defaultConfig {
         applicationId = "es.minacionalidad.app"
         // Android 6.0: cobre os celulares antigos do nosso público
-        minSdk = 23
+        minSdk = 24
         // A Play exige API 36 para apps novos desde 31/08/2026
         targetSdk = 36
         versionCode = 1
