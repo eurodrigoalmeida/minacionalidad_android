@@ -230,7 +230,7 @@ private fun Atalho(modifier: Modifier, fundo: Color, borda: Color?, onClick: (()
             .then(if (borda != null) Modifier.border(2.dp, borda, shape) else Modifier)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         content = conteudo,
     )
 }
