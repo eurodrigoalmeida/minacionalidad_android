@@ -40,6 +40,7 @@ import es.minacionalidad.app.ui.ErrosTela
 import es.minacionalidad.app.ui.EvolucaoTela
 import es.minacionalidad.app.ui.Inicio
 import es.minacionalidad.app.ui.Login
+import es.minacionalidad.app.ui.PedirNotificacoes
 import es.minacionalidad.app.ui.PerguntaTela
 import es.minacionalidad.app.ui.PrivacidadeTela
 import es.minacionalidad.app.ui.ResultadoTela
@@ -105,6 +106,11 @@ private fun Dentro(vm: AppVM) {
     // Nome e nacionalidade são obrigatórios antes de treinar
     if (p.nome.isBlank() || p.nac.isEmpty() || vm.tela == Tela.DADOS) {
         Dados(vm) { vm.ir(Tela.INICIO) }
+        return
+    }
+    // Depois do perfil, antes do Início: pede para ativar as notificações (uma vez)
+    if (vm.mostrarPedirNotif) {
+        PedirNotificacoes(vm)
         return
     }
     var t = vm.tela

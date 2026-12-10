@@ -47,7 +47,7 @@ fun rememberLigarLembrete(vm: AppVM): () -> Unit {
     }
 }
 
-private fun abrirAjustes(ctx: android.content.Context) {
+internal fun abrirAjustes(ctx: android.content.Context) {
     val i = if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
     else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))
     try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }

@@ -188,6 +188,18 @@ class AppVM(app: Application) : AndroidViewModel(app) {
     private var oferecido by mutableStateOf(prefs.getBoolean("push.oferecido", false))
     val oferecerLembrete: Boolean get() = pushDisponivel && !pushLigado && !oferecido
     fun lembreteOferecido() { oferecido = true; prefs.edit().putBoolean("push.oferecido", true).apply() }
+    /** Tela de pedir notificações (teste A/B): uma vez só, depois do perfil, se o lembrete está disponível e desligado. */
+    private var telaNotifVista by mutableStateOf(prefs.getBoolean("notif.tela.v1", false))
+    val mostrarPedirNotif: Boolean get() = pushDisponivel && !pushLigado && !telaNotifVista
+    fun fecharPedirNotif() { telaNotifVista = true; prefs.edit().putBoolean("notif.tela.v1", true).apply() }
+    fun registrarPedidoNotif(variante: String, resposta: String?) {
+        viewModelScope.launch {
+            try {
+                sb.rpc("registrar_pedido_notif", JSONObject().put("p_variante", variante).put("p_plataforma", "android")
+                    .put("p_resposta", resposta ?: JSONObject.NULL))
+            } catch (_: Exception) { }
+        }
+    }
     fun jaPediuPermissao(): Boolean = prefs.getBoolean("push.pedido", false)
     fun marcarPedido() { prefs.edit().putBoolean("push.pedido", true).apply() }
 
