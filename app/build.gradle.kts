@@ -13,17 +13,24 @@ val local = Properties().apply {
 }
 fun cfg(nome: String, padrao: String) = (local.getProperty(nome) ?: padrao)
 
+// Chave de upload da Play: fica só no Mac (keystore.properties + arquivo .jks, fora do git).
+val assinatura = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "es.minacionalidad.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "es.minacionalidad.app"
         // Android 6.0: cobre os celulares antigos do nosso público
         minSdk = 23
-        targetSdk = 35
+        // A Play exige API 36 para apps novos desde 31/08/2026
+        targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"${cfg("supabase.url", "https://qfnmjoxzxuojgqgqslxo.supabase.co")}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${cfg("supabase.key", "sb_publishable_8j69E1jDuDQkB2g4TdBj4A_JzDOvoA_")}\"")
@@ -39,8 +46,18 @@ android {
         buildConfigField("String", "FCM_SENDER_ID", "\"${cfg("fcm.senderId", "539221300734")}\"")
     }
 
+    signingConfigs {
+        if (assinatura.getProperty("storeFile") != null) create("upload") {
+            storeFile = file(assinatura.getProperty("storeFile"))
+            storePassword = assinatura.getProperty("storePassword")
+            keyAlias = assinatura.getProperty("keyAlias")
+            keyPassword = assinatura.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

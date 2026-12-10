@@ -42,3 +42,13 @@ Nenhum segredo vai para o app.
 Os arquivos em `app/src/main/assets` vêm do site (`minacionalidad/web/src/data` e `web/src/i18n.ts` + `textos.ts`).
 Textos que só existem no app ficam em `app/src/main/java/es/minacionalidad/app/data/TextosApp.kt`.
 O teste `LogicaTest` confere que as 300 perguntas têm explicação nos 3 idiomas e que PT, ES e EN têm as mesmas chaves.
+
+## Publicar na Play Store
+
+- Alvo: API 36 (a Play exige para apps novos desde 31/08/2026). AGP 8.10.1, Gradle 8.11.1, JDK 21.
+- Chave de upload: fica só no Mac, fora do git. `keystore.properties` na raiz do projeto com
+  `storeFile=` (caminho do .jks), `storePassword=`, `keyAlias=upload`, `keyPassword=`. Sem esse arquivo o release sai sem assinatura.
+- Gerar o pacote: `./gradlew bundleRelease` > `app/build/outputs/bundle/release/app-release.aab`.
+- A Play guarda a chave de assinatura do app (Play App Signing). Depois do primeiro envio, criar no Google Cloud
+  um cliente OAuth Android com o SHA-1 da "chave de assinatura do app" (Play Console > Testar e lançar > Configuração > Integridade do app).
+- Cada envio novo precisa de `versionCode` maior.
