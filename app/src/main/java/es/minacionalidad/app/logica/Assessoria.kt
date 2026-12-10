@@ -18,3 +18,13 @@ fun escolherVariante(versao: String, numero: String, id: String): String {
     if (versao == "a" || versao == "b") return versao
     return varianteDoId(id.ifEmpty { "anonimo" })
 }
+
+/**
+ * Teste A/B da tela que pede para ativar as notificações (depois de completar o perfil).
+ * A: notificação de exemplo + pergunta do dia. B: novidades da nacionalidade em destaque.
+ * Sorteio separado do da assessoria (o id ganha o sufixo ":notif"), para os dois testes não andarem juntos.
+ */
+fun escolherVarianteNotif(versao: String, id: String): String {
+    if (versao == "a" || versao == "b") return versao
+    return varianteDoId(id.ifEmpty { "anonimo" } + ":notif")
+}
