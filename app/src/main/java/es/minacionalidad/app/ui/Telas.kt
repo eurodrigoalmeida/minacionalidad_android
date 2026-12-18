@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -236,6 +237,7 @@ fun ContaTela(vm: AppVM) {
         if (vm.pushDisponivel) LinhaLembrete(vm)
         BotaoLinha(vm.t("verGuia"), vm::abrirGuia, Modifier.fillMaxWidth(), altura = 54.dp)
         BotaoLinha(vm.t("privacidade"), { vm.ir(Tela.PRIVACIDADE) }, Modifier.fillMaxWidth(), altura = 54.dp)
+        BotaoLinha(vm.t("fontes"), { vm.ir(Tela.FONTES) }, Modifier.fillMaxWidth(), altura = 54.dp)
         BotaoLinha(vm.t("sairConta"), { vm.sair() }, Modifier.fillMaxWidth(), altura = 54.dp, peso = FontWeight.Bold)
         Botao(vm.t("excluirConta"), { confirmarExcluir = true }, Modifier.fillMaxWidth(), Color.White, Cor.Erro, Cor.Erro, altura = 54.dp, raio = 14.dp, size = 17.sp, ativo = !excluindo)
         Txt("${vm.t("rodape")} ${vm.t("respDados")}", 14.sp, cor = Cor.Texto2, altura = 1.6f)
@@ -273,6 +275,33 @@ fun PrivacidadeTela(vm: AppVM) {
             Txt(vm.t("privProvisorio"), 17.sp, altura = 1.6f)
             Txt(vm.t("privTexto"), 17.sp, altura = 1.6f)
             Txt(vm.t("respDados"), 17.sp, altura = 1.6f)
+        }
+    }
+}
+
+// ---------- FONTES OFICIAIS E AVISO (exigido pela política da Play) ----------
+/** Links oficiais conferidos em 18/12/2026. Os mesmos ficam na descrição da Play e no site. */
+private val FONTES = listOf(
+    "fonteManual" to "https://cervantes.org/sites/public/produccion/files/2026-12/Manual_CCSE_2027.pdf",
+    "fonteCcse" to "https://cervantes.org/es/examenes/ccse",
+    "fonteMj" to "https://www.mjusticia.gob.es/es/ciudadania/tramites/nacionalidad-residencia",
+)
+
+@Composable
+fun FontesTela(vm: AppVM) {
+    val uri = LocalUriHandler.current
+    Pagina {
+        Cabecalho(vm, vm.t("fontes"))
+        Cartao {
+            Txt(vm.t("fontesAviso"), 17.sp, FontWeight.Bold, altura = 1.5f)
+            Txt(vm.t("fontesResp"), 17.sp, altura = 1.5f)
+        }
+        Txt(vm.t("fontesIntro"), 17.sp, altura = 1.5f)
+        FONTES.forEach { (chave, link) ->
+            Cartao(onClick = { try { uri.openUri(link) } catch (_: Exception) {} }) {
+                Txt(vm.t(chave), 17.sp, FontWeight.Bold)
+                Txt(link, 14.sp, cor = Cor.Texto2, sublinhado = true)
+            }
         }
     }
 }

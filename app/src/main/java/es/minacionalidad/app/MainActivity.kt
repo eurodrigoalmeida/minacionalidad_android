@@ -43,6 +43,7 @@ import es.minacionalidad.app.ui.Login
 import es.minacionalidad.app.ui.PedirNotificacoes
 import es.minacionalidad.app.ui.PerguntaTela
 import es.minacionalidad.app.ui.PrivacidadeTela
+import es.minacionalidad.app.ui.FontesTela
 import es.minacionalidad.app.ui.ResultadoTela
 import es.minacionalidad.app.ui.TemaMiNacionalidad
 import es.minacionalidad.app.ui.Txt
@@ -130,5 +131,6 @@ private fun Dentro(vm: AppVM) {
         Tela.AJUDA -> AssessoriaTela(vm)
         Tela.CONTA -> ContaTela(vm)
         Tela.PRIVACIDADE -> PrivacidadeTela(vm)
+        Tela.FONTES -> FontesTela(vm)
     }
 }

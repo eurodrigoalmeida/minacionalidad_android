@@ -8,6 +8,13 @@ import es.minacionalidad.app.logica.Lang
  */
 val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
     Lang.PT to mapOf(
+        "fontes" to "Fontes oficiais e aviso",
+        "fontesAviso" to "O Mi Nacionalidad é um app independente e não é oficial. Não representa o Governo da Espanha, o Ministério da Justiça nem nenhuma entidade pública, e não tem vínculo com o Instituto Cervantes.",
+        "fontesResp" to "A prova CCSE é organizada e corrigida pelo Instituto Cervantes, a instituição responsável por essa prova exigida para a nacionalidade espanhola por residência. A inscrição e a prova oficial são feitas só pelo Instituto Cervantes.",
+        "fontesIntro" to "As perguntas e respostas do app seguem o Manual de preparação da prova CCSE 2027, publicado pelo Instituto Cervantes. Confira sempre as fontes oficiais:",
+        "fonteManual" to "Manual CCSE 2027 (PDF), Instituto Cervantes",
+        "fonteCcse" to "Prova CCSE, Instituto Cervantes",
+        "fonteMj" to "Nacionalidade por residência, Ministério da Justiça",
         "h5_dia1" to "1 dia seguido",
         "h5_batida" to "perguntas. Meta batida!",
         "h5_meta" to "META DE HOJE",
@@ -67,6 +74,13 @@ val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
         "nf_ok" to "Notificações ativadas.",
     ),
     Lang.ES to mapOf(
+        "fontes" to "Fuentes oficiales y aviso",
+        "fontesAviso" to "Mi Nacionalidad es una app independiente y no es oficial. No representa al Gobierno de España, al Ministerio de Justicia ni a ninguna entidad pública, y no tiene ningún vínculo con el Instituto Cervantes.",
+        "fontesResp" to "El examen CCSE lo organiza y lo califica el Instituto Cervantes, la institución responsable de esta prueba exigida para la nacionalidad española por residencia. La inscripción y el examen oficial se hacen solo a través del Instituto Cervantes.",
+        "fontesIntro" to "Las preguntas y respuestas de la app siguen el Manual de preparación de la prueba CCSE 2027, publicado por el Instituto Cervantes. Consulta siempre las fuentes oficiales:",
+        "fonteManual" to "Manual CCSE 2027 (PDF), Instituto Cervantes",
+        "fonteCcse" to "Prueba CCSE, Instituto Cervantes",
+        "fonteMj" to "Nacionalidad por residencia, Ministerio de Justicia",
         "h5_dia1" to "1 día seguido",
         "h5_batida" to "preguntas. ¡Meta cumplida!",
         "h5_meta" to "META DE HOY",
@@ -126,6 +140,13 @@ val TEXTOS_APP: Map<Lang, Map<String, String>> = mapOf(
         "nf_ok" to "Notificaciones activadas.",
     ),
     Lang.EN to mapOf(
+        "fontes" to "Official sources and notice",
+        "fontesAviso" to "Mi Nacionalidad is an independent, unofficial app. It does not represent the Government of Spain, the Ministry of Justice or any public body, and it is not affiliated with the Instituto Cervantes.",
+        "fontesResp" to "The CCSE test is run and graded by the Instituto Cervantes, the institution responsible for this test, which is required for Spanish citizenship by residence. Registration and the official test are handled only by the Instituto Cervantes.",
+        "fontesIntro" to "The questions and answers in the app follow the CCSE 2027 preparation manual published by the Instituto Cervantes. Always check the official sources:",
+        "fonteManual" to "CCSE 2027 manual (PDF), Instituto Cervantes",
+        "fonteCcse" to "CCSE test, Instituto Cervantes",
+        "fonteMj" to "Citizenship by residence, Ministry of Justice",
         "h5_dia1" to "1 day streak",
         "h5_batida" to "questions. Goal reached!",
         "h5_meta" to "TODAY’S GOAL",
