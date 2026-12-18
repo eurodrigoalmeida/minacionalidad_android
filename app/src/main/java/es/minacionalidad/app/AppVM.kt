@@ -38,7 +38,7 @@ data class Perfil(val nome: String = "", val nac: String = "", val idioma: Lang 
 
 enum class Estado { CARREGANDO, FORA, DENTRO }
 
-enum class Tela { INICIO, ASSUNTOS, PERGUNTA, RESULTADO, ERROS, EVOLUCAO, AJUDA, CONTA, DADOS, PRIVACIDADE }
+enum class Tela { INICIO, ASSUNTOS, PERGUNTA, RESULTADO, ERROS, EVOLUCAO, AJUDA, CONTA, DADOS, PRIVACIDADE, FONTES }
 
 /** Recursos que só aparecem depois de ligados no painel (igual ao site). */
 private val DESLIGADOS_ATE_LIGAR = setOf("ajuda", "assinatura", "lembrete", "login_google", "login_apple", "instalar_app", "ouvir")
